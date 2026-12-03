@@ -1,7 +1,7 @@
 import { readExport, readFeed } from './importer.js';
 import { TMDB, enrichAll, KEY_STORE, DEFAULT_KEY } from './tmdb.js';
 import { computeStats, periodsOf, filmsInPeriod, fmtDate } from './stats.js';
-import { playStory, mountPreview, posterTile } from './story.js';
+import { playStory, mountPreview, posterTile, slides } from './story.js';
 import { buildDemo } from './demo.js';
 
 const $ = s => document.querySelector(s);
@@ -36,6 +36,81 @@ if (!reduced) {
   addEventListener('resize', scrub);
   scrub();
 }
+
+// What's in the reel: real slides from the demo, stacked like frames and fanned out by scroll.
+const PROGRAM = [
+  ['volume', 'How many films, and the month you couldn\'t stop'],
+  ['director', 'The director you kept going back to'],
+  ['dp', 'The cinematographer you never noticed'],
+  ['era', 'The decade you actually live in'],
+  ['world', 'How much of your year came with subtitles'],
+  ['crowd', 'How far your ratings sit from the crowd'],
+  ['gems', 'Films you\'d love that hardly anyone has logged'],
+  ['final', 'Your taste in one line, and a card for Stories'],
+];
+const fan = $('#fan');
+const allSlides = slides(demoStats);
+const cards = PROGRAM.map(([id, cap]) => {
+  const i = allSlides.findIndex(x => x.id === id);
+  return i >= 0 && { x: allSlides[i], n: i + 1, cap };
+}).filter(Boolean);
+fan.innerHTML = cards.map(({ x, n, cap }) => `
+  <figure class="card">
+    <div class="card-box"><div class="screen mini" data-grade="${x.id}" aria-hidden="true" inert>
+      <p class="mini-count mono">Reel ${String(n).padStart(2, '0')} / ${allSlides.length}</p>
+      <section class="slide s-${x.id} current on">${x.html}</section>
+    </div></div>
+    <figcaption><span class="mono">Reel ${String(n).padStart(2, '0')}</span>${cap}</figcaption>
+  </figure>`).join('');
+const cardEls = [...fan.querySelectorAll('.card')];
+const fanCap = document.createElement('p');
+fanCap.className = 'fan-cap';
+fan.after(fanCap);
+const restCap = `${cardEls.length} of the ${allSlides.length} reels from the demo. Point at one`;
+fanCap.textContent = restCap;
+cardEls.forEach((c, i) => {
+  c.addEventListener('pointerenter', () => { fanCap.innerHTML = `<b>Reel ${String(cards[i].n).padStart(2, '0')}</b>  ${cards[i].cap}`; });
+  c.addEventListener('pointerleave', () => { fanCap.textContent = restCap; });
+});
+const program = $('#program');
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const wide = matchMedia('(min-width: 901px)');
+function layFan() {
+  // The minis are drawn at preview size (360 wide) and scaled to fit, so the type keeps its proportions.
+  fan.style.setProperty('--k', (cardEls[0].offsetWidth / 360).toFixed(4));
+  if (!wide.matches) { cardEls.forEach(c => { c.style.transform = ''; }); return; }
+  const r = program.getBoundingClientRect();
+  const run = r.height - innerHeight;
+  const p = reduced ? 1 : Math.max(0, Math.min(1, -r.top / (run * 0.7)));
+  const e = easeOut(p);
+  const n = cardEls.length, mid = (n - 1) / 2;
+  const w = cardEls[0].offsetWidth;
+  const spread = Math.min(w * 0.92, (fan.clientWidth - w) / (n - 1));
+  cardEls.forEach((c, i) => {
+    const k = i - mid;
+    const x0 = k * 4, r0 = (i % 2 ? 1.6 : -1.2) + k * 0.5, y0 = Math.abs(k) * 2;
+    const x1 = k * spread, r1 = k * 3.6, y1 = k * k * 6;
+    const x = x0 + (x1 - x0) * e, rot = r0 + (r1 - r0) * e, y = y0 + (y1 - y0) * e;
+    c.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${(y - 18).toFixed(1)}px)) rotate(${rot.toFixed(2)}deg)`;
+    c.style.zIndex = String(n - Math.round(Math.abs(k)));
+  });
+  fanCap.style.setProperty('--cap', Math.max(0, (p - 0.75) / 0.25).toFixed(2));
+}
+let fanQueued = false;
+const queueFan = () => { if (!fanQueued) { fanQueued = true; requestAnimationFrame(() => { fanQueued = false; layFan(); }); } };
+addEventListener('scroll', queueFan, { passive: true });
+addEventListener('resize', queueFan);
+wide.addEventListener('change', queueFan);
+document.fonts.ready.then(layFan);
+layFan();
+
+// Shortcuts back up to the intake.
+const backTo = el => {
+  $('.hero').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => $(el).focus({ preventScroll: true }), reduced ? 0 : 600);
+};
+$('#to-top').addEventListener('click', () => backTo('#choose'));
+$('#to-user').addEventListener('click', () => backTo('#lb-user'));
 
 // Section reveals, once each.
 const io = new IntersectionObserver(entries => entries.forEach(e => {

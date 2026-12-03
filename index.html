@@ -17,6 +17,11 @@
   <header class="nav">
     <a class="wordmark" href="./">Wrapped<span>+</span></a>
     <span class="nav-note">for Letterboxd</span>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#program">What's in the reel</a>
+      <a href="#ways">Getting your films in</a>
+      <a href="#questions">Questions</a>
+    </nav>
     <button class="link" type="button" data-demo>Watch the demo reel</button>
   </header>
 
@@ -66,13 +71,92 @@
     <div class="strip" aria-hidden="true"><div class="strip-track" id="strip"></div></div>
   </section>
 
-  <section class="how" aria-labelledby="how-title">
-    <h2 id="how-title" data-reveal>Getting your export takes a minute</h2>
-    <ol>
-      <li data-reveal><span class="mono">01</span><p>On Letterboxd, open <b>Settings → Data</b> and choose <b>Export your data</b></p></li>
-      <li data-reveal><span class="mono">02</span><p>Drop the zip it downloads onto this page. Nothing is uploaded</p></li>
-      <li data-reveal><span class="mono">03</span><p>Pick a year and roll. Directors, cast and cinematographers come from TMDB</p></li>
+  <section class="program" id="program" aria-labelledby="program-title">
+    <div class="program-pin">
+      <div class="program-head">
+        <p class="kicker">What's in the reel</p>
+        <h2 id="program-title">Every reel is about something you didn't know you kept doing</h2>
+      </div>
+      <div class="fan" id="fan"></div>
+    </div>
+  </section>
+
+  <section class="rules" aria-labelledby="rules-title">
+    <p class="kicker" data-reveal>House rules</p>
+    <h2 id="rules-title" data-reveal>Your diary stays in the booth. Only the film titles leave it</h2>
+    <ul class="nos">
+      <li data-reveal><span class="no-stub">No</span> upload. The export is opened inside this tab</li>
+      <li data-reveal><span class="no-stub">No</span> Letterboxd password, and no account to make here</li>
+      <li data-reveal><span class="no-stub">No</span> server keeping a copy of what you watched</li>
+      <li data-reveal><span class="no-stub">No</span> analytics and no ads. It's a page that reads a zip</li>
+    </ul>
+  </section>
+
+  <section class="ways" id="ways" aria-labelledby="ways-title">
+    <div class="ways-head">
+      <p class="kicker" data-reveal>Getting your films in</p>
+      <h2 id="ways-title" data-reveal>Two ways in. One has your whole history, the other takes ten seconds</h2>
+    </div>
+    <ol class="ledger">
+      <li data-reveal>
+        <span class="mono no">01</span>
+        <h3>The export</h3>
+        <div>
+          <p>On Letterboxd open <b>Settings → Data</b> and choose <b>Export your data</b>. Drop the zip it downloads onto this page, or the CSV files inside it.</p>
+          <p class="fine">It has everything: diary, ratings, reviews, films marked as watched and your lists. This is the one to use for a real year.</p>
+        </div>
+      </li>
+      <li data-reveal>
+        <span class="mono no">02</span>
+        <h3>Your username</h3>
+        <div>
+          <p>Type it into the <button class="inline-link" type="button" id="to-user">username box</button> at the top. It reads your public diary feed, so it's quick, but the feed only holds your last 50 or so films.</p>
+          <p class="fine">Browsers can't read letterboxd.com directly, so this needs <span class="mono">python serve.py</span> running.</p>
+        </div>
+      </li>
+      <li data-reveal>
+        <span class="mono no">03</span>
+        <h3>Pick a year and roll</h3>
+        <div>
+          <p>Directors, cast, cinematographers and runtimes come from TMDB. Lookups are cached, so the second run starts straight away.</p>
+        </div>
+      </li>
     </ol>
+  </section>
+
+  <section class="faq" id="questions" aria-labelledby="faq-title">
+    <h2 id="faq-title" data-reveal>Questions people ask</h2>
+    <div class="faq-list">
+      <details data-reveal>
+        <summary>Why is my count different from the one on Letterboxd?</summary>
+        <p>Letterboxd's year count only trusts the diary. Wrapped+ also counts reviews that never made the diary, films you only marked as watched, and lists named after the year. Each film counts once per year, so a diary you re-imported (the same film on the same day twice) doesn't inflate it.</p>
+      </details>
+      <details data-reveal>
+        <summary>The username option only covers a few months</summary>
+        <p>That's the public feed's limit, not a bug. It holds roughly your last 50 diary entries. The export goes back to your first log.</p>
+      </details>
+      <details data-reveal>
+        <summary>Do I need a TMDB key?</summary>
+        <p>No, one is built in. If it ever stops working, the setup screen asks for your own, which is free from TMDB's settings page.</p>
+      </details>
+      <details data-reveal>
+        <summary>Where does the music come from?</summary>
+        <p>Each slide plays a 30-second preview from the soundtrack of a film on it, through iTunes. The slider next to the speaker sets the volume, and M mutes.</p>
+      </details>
+      <details data-reveal>
+        <summary>Does it work on a phone?</summary>
+        <p>Yes. The reel is shaped for a phone screen and the share card is sized for Stories. Run <span class="mono">python serve.py --lan</span> and open the address it prints on your phone over the same Wi-Fi.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="last-call" aria-labelledby="last-title">
+    <p class="kicker" data-reveal>Last show of the night</p>
+    <h2 id="last-title" data-reveal>Your year's already shot. It just needs <em>projecting</em></h2>
+    <div class="last-actions" data-reveal>
+      <button class="btn primary" type="button" id="to-top">Choose export</button>
+      <button class="btn" type="button" data-demo>Watch the demo reel</button>
+    </div>
   </section>
 
   <footer class="foot-bar">

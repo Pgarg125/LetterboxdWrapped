@@ -41,7 +41,7 @@ const runners = (list, unit) => `<ol class="runners">${list.map((p, i) =>
 
 // Slides
 
-function slides(s) {
+export function slides(s) {
   const out = [];
   const periodLabel = s.period === 'all' ? 'all time' : s.period;
   const who = s.username ? `@${esc(s.username)}` : 'Your diary';
