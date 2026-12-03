@@ -5,5 +5,8 @@
 # launch video project (the finished video is in media/)
 brag-output/
 
+# your own TMDB key (see README)
+js/key.local.js
+
 # python
 __pycache__/

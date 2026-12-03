@@ -1,5 +1,5 @@
 import { readExport, readFeed } from './importer.js';
-import { TMDB, enrichAll, KEY_STORE, DEFAULT_KEY } from './tmdb.js';
+import { TMDB, enrichAll, KEY_STORE, LOCAL_KEY } from './tmdb.js';
 import { computeStats, periodsOf, filmsInPeriod, fmtDate } from './stats.js';
 import { playStory, mountPreview, posterTile, slides } from './story.js';
 import { buildDemo } from './demo.js';
@@ -212,8 +212,8 @@ function openSetup() {
     chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
   };
 
-  // The built-in key means there's nothing to paste; the field only shows if that key stops working.
-  keyInput.value = localStorage.getItem(KEY_STORE) || DEFAULT_KEY;
+  // With a saved or local key there's nothing to paste; the field only shows when there's no key or it stops working.
+  keyInput.value = localStorage.getItem(KEY_STORE) || LOCAL_KEY;
   $('#key-block').hidden = Boolean(keyInput.value);
   $('#setup-error').hidden = true;
   setup.showModal();
@@ -238,8 +238,8 @@ $('#setup-form').addEventListener('submit', async e => {
     go.disabled = false; go.textContent = 'Roll film';
     return;
   }
-  if (key !== DEFAULT_KEY && $('#remember').checked) localStorage.setItem(KEY_STORE, key);
-  else if (key === DEFAULT_KEY || !$('#remember').checked) localStorage.removeItem(KEY_STORE);
+  if (key !== LOCAL_KEY && $('#remember').checked) localStorage.setItem(KEY_STORE, key);
+  else localStorage.removeItem(KEY_STORE);
   go.disabled = false; go.textContent = 'Roll film';
   setup.close();
   develop(tmdb);

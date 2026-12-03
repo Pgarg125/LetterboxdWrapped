@@ -4,8 +4,9 @@ const CACHE = 'lbw:tmdb:v1:';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export const KEY_STORE = 'lbw:tmdb-key';
-// Built-in key, so nobody has to paste one. A key saved on the device still wins.
-export const DEFAULT_KEY = '';
+// Optional key for your own machine: put `export default 'your key';` in js/key.local.js.
+// That file is in .gitignore, so it never ends up in the repo. A key saved in the browser wins.
+export const LOCAL_KEY = await import('./key.local.js').then(m => String(m.default || ''), () => '');
 
 export class TMDB {
   constructor(key) {

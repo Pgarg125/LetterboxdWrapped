@@ -50,6 +50,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/rss/"):
             return self.rss(self.path[len("/api/rss/"):].split("?")[0].strip("/"))
+        # No js/key.local.js yet: hand back an empty key instead of a 404.
+        if self.path.split("?")[0] == "/js/key.local.js" and not os.path.exists(os.path.join(self.directory, "js", "key.local.js")):
+            return self.reply(200, "export default '';", "text/javascript; charset=utf-8")
         return super().do_GET()
 
     def rss(self, user):
@@ -67,10 +70,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def reply(self, code, text):
+    def reply(self, code, text, kind="text/plain; charset=utf-8"):
         data = text.encode()
         self.send_response(code)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)

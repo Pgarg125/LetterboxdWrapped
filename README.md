@@ -25,7 +25,13 @@ There are two ways:
 - **The export (best).** On Letterboxd go to Settings → Data → Export your data, then drop the zip on the page. This has your whole history.
 - **Your username.** Type it in and it reads your public RSS feed. It's quick, but the feed only has your last 50 or so diary entries, so it's more "what I've been watching lately" than a full year.
 
-Film details (directors, cast, crew, runtimes, recommendations) come from TMDB. A key is already built into `js/tmdb.js`, so you don't need to paste one. Lookups get cached in localStorage, so the second run is basically instant.
+Film details (directors, cast, crew, runtimes, recommendations) come from TMDB, so you need a free API key from [themoviedb.org](https://www.themoviedb.org/settings/api). Paste it in the setup screen the first time and it's remembered in that browser. If you'd rather not paste it at all, make `js/key.local.js` containing
+
+```js
+export default 'your key here';
+```
+
+That file is gitignored, so your key stays on your machine. Lookups get cached in localStorage, so the second run is basically instant.
 
 Your diary never leaves the browser tab. Only film titles go to TMDB.
 
@@ -61,6 +67,6 @@ Use the slider next to the speaker for volume, or ↑/↓. M mutes.
 
 - "The crowd" means TMDB's user average, not critics. Rotten Tomatoes or Metacritic would need an OMDb key.
 - "Films nobody has seen" means films with few ratings on TMDB, not films your friends haven't seen. Importing friends' exports would make it literal, and that's probably next.
-- If you host this somewhere, anyone can see the TMDB key in the page source. TMDB keys are read-only, but swap in your own if that bothers you.
+- If you host this somewhere with `js/key.local.js` in place, anyone can read that key in the page source. Leave the file out and people paste their own.
 
 Not affiliated with Letterboxd. Film data from TMDB, but not endorsed or certified by TMDB.
