@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wrapped+ for Letterboxd: your year in film, projected</title>
+  <meta name="description" content="Drop your Letterboxd export and get your directors, cinematographers, era bias, how far you sit from the crowd, and films you'd love that almost nobody has seen.">
+  <meta name="theme-color" content="#12110f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="./">Wrapped<span>+</span></a>
+    <span class="nav-note">for Letterboxd</span>
+    <button class="link" type="button" data-demo>Watch the demo reel</button>
+  </header>
+
+  <main class="hero">
+    <div class="hero-copy">
+      <p class="kicker intro" style="--d:0">Reel 00 · Bring your diary</p>
+      <h1 class="display"><span class="ln"><span style="--d:1">Your year</span></span><span class="ln"><span style="--d:2">in film,</span></span><span class="ln"><span style="--d:3">projected</span></span><span class="ln"><span style="--d:4">back at you</span></span></h1>
+      <p class="sub intro" style="--d:6">Drop your Letterboxd export. Get the director you kept returning to, the cinematographer you never noticed, how far your ratings sit from the crowd, and five films you'd love that almost nobody has seen.</p>
+
+      <div class="drop intro" id="drop" style="--d:7">
+        <div>
+          <p class="drop-title">Drop letterboxd-export.zip here</p>
+          <p class="drop-meta">The zip, or the CSV files inside it</p>
+        </div>
+        <button class="btn primary" type="button" id="choose">Choose export</button>
+        <input type="file" id="file" accept=".zip,.csv" multiple hidden>
+      </div>
+      <form class="user intro" id="user-form" style="--d:7">
+        <label for="lb-user">No export handy? Use your username</label>
+        <div class="user-row">
+          <span class="user-at mono">letterboxd.com/</span>
+          <input id="lb-user" name="user" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="username" required>
+          <button class="btn" type="submit" id="user-go">Load diary</button>
+        </div>
+        <p class="drop-meta">Reads your public feed, which only goes back about 50 films. The export has your whole history.</p>
+      </form>
+      <p class="error" id="drop-error" role="alert" hidden></p>
+
+      <div class="hero-foot intro" style="--d:8">
+        <button class="btn" type="button" data-demo>Watch the demo reel</button>
+        <p class="fine">Runs in this tab. Your diary is never uploaded. Only film titles are looked up on TMDB.</p>
+      </div>
+    </div>
+
+    <figure class="hero-preview intro" style="--d:5">
+      <div class="screen preview" id="preview" role="button" tabindex="0" aria-label="Demo reel preview. Open the full demo reel"></div>
+      <figcaption class="mono">The demo reel, playing: a made-up viewer, real films</figcaption>
+    </figure>
+  </main>
+
+  <section class="gate" id="gate" aria-labelledby="gate-title">
+    <div class="gate-head">
+      <p class="kicker" data-reveal>What it reads</p>
+      <h2 id="gate-title" data-reveal>Diary, marked as watched, reviews and year lists. Every film counts</h2>
+      <p class="gate-note" data-reveal>Letterboxd keeps films in four places and its own year count only trusts some of them. Wrapped+ merges all of them, so a film you rated but never logged still makes your year.</p>
+    </div>
+    <div class="strip" aria-hidden="true"><div class="strip-track" id="strip"></div></div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title" data-reveal>Getting your export takes a minute</h2>
+    <ol>
+      <li data-reveal><span class="mono">01</span><p>On Letterboxd, open <b>Settings → Data</b> and choose <b>Export your data</b></p></li>
+      <li data-reveal><span class="mono">02</span><p>Drop the zip it downloads onto this page. Nothing is uploaded</p></li>
+      <li data-reveal><span class="mono">03</span><p>Pick a year and roll. Directors, cast and cinematographers come from TMDB</p></li>
+    </ol>
+  </section>
+
+  <footer class="foot-bar">
+    <p>Not affiliated with Letterboxd. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </footer>
+
+  <dialog id="setup" aria-labelledby="setup-who">
+    <form id="setup-form" method="dialog">
+      <p class="kicker" id="setup-count"></p>
+      <h2 id="setup-who"></h2>
+      <p class="note" id="setup-approx" hidden>No diary found, so dates come from when you marked films watched.</p>
+      <p class="note" id="setup-feed" hidden></p>
+
+      <fieldset>
+        <legend>Which year should we project?</legend>
+        <div class="chips" id="periods"></div>
+      </fieldset>
+
+      <div id="key-block">
+      <label class="field">
+        <span>TMDB API key or read access token</span>
+        <input id="tmdb-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key">
+        <small>Free at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org → Settings → API</a>. It only ever goes to TMDB.</small>
+      </label>
+      <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      </div>
+
+      <p class="error" id="setup-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn" type="button" id="setup-cancel">Cancel</button>
+        <button class="btn primary" type="submit" id="setup-go">Roll film</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="developing" id="developing" hidden>
+    <div class="dev-inner">
+      <p class="kicker">Matching your films on TMDB</p>
+      <h2 id="dev-title">Developing</h2>
+      <div class="dev-track"><i id="dev-bar"></i></div>
+      <div class="dev-row mono"><span id="dev-now"></span><span id="dev-count"></span></div>
+      <p class="fine">Lookups are cached, so the next run is instant.</p>
+    </div>
+  </div>
+
+  <div class="story" id="story" hidden></div>
+</body>
+</html>

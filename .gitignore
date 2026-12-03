@@ -1,0 +1,9 @@
+# editor / local tooling
+.claude/
+.vscode/
+
+# launch video project (the finished video is in media/)
+brag-output/
+
+# python
+__pycache__/
